@@ -6,7 +6,7 @@
  *
  * Description: Source file for the App
  *
- * Author : Ahmed Gamal
+ * Author : Mohamed Taha
  *
  *******************************************************************************/
 # include "ultrasonic.h"
