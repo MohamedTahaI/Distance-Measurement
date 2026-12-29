@@ -6,7 +6,7 @@
  *
  * Description: Header file for the Ultrasonic driver
  *
- * Author : Ahmed Gamal
+ * Author : Mohamed Taha
  *
  *******************************************************************************/
 
