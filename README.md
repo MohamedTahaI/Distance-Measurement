@@ -8,11 +8,11 @@ An ultrasonic distance meter for the ATmega32 microcontroller, written in C with
 - Precise echo timing with the ATmega32 Timer1 Input Capture Unit, using interrupt-driven edge capture
 - Live distance display in cm on a 16x2 LCD, updated continuously
 - Layered architecture: application, HAL drivers (ultrasonic, LCD), and MCAL drivers (ICU, GPIO)
-- Designed for a 1 MHz system clock
+- Built for an 8 MHz system clock
 
 ## Hardware Components
 
-- ATmega32 microcontroller (1 MHz)
+- ATmega32 microcontroller (8 MHz)
 - HC-SR04 ultrasonic sensor
 - 16x2 LCD (HD44780-compatible)
 
@@ -22,7 +22,9 @@ An ultrasonic distance meter for the ATmega32 microcontroller, written in C with
 |---|---|---|
 | Trigger | PB5 | Output: 20 µs pulse that starts a measurement |
 | Echo | PD6 (ICP1) | Input: edges captured by Timer1 ICU |
-| LCD data and control | As defined in `lcd.h` | Output |
+| LCD RS | PB0 | Output |
+| LCD E | PB1 | Output |
+| LCD D0 – D7 | PA0 – PA7 | Output: 8-bit data mode |
 
 ## Software Architecture
 
@@ -39,9 +41,11 @@ An ultrasonic distance meter for the ATmega32 microcontroller, written in C with
 1. **Initialization:** the ICU is set up with a prescaler of F_CPU/8 and rising-edge detection. The ultrasonic driver configures PB5 as an output and registers its edge-processing function as the ICU callback.
 2. **Trigger:** the driver sets PB5 high for 20 µs, then low. The sensor emits an ultrasonic burst and holds the Echo pin high while the reflection returns.
 3. **Capture:** on the first rising edge, the callback clears Timer1 and switches to falling-edge detection. On the falling edge, it saves the captured timer value and switches back to rising-edge detection.
-4. **Conversion:** at 1 MHz with a prescaler of 8, each timer tick is 8 µs. The echo time is converted to centimeters using the speed of sound (about 58 µs of round-trip time per cm):
+4. **Conversion:** at 8 MHz with a prescaler of 8, each timer tick is 1 µs. The echo time is converted to centimeters using the speed of sound (about 58 µs of round-trip time per cm):
 
-   `distance (cm) = (ticks × 8) / 58`
+   `distance (cm) = ticks / 58 + 1`
+
+   The `+ 1` is a calibration offset.
 
 5. **Display:** `App.c` writes the distance to the LCD on every loop iteration.
 
@@ -49,16 +53,15 @@ An ultrasonic distance meter for the ATmega32 microcontroller, written in C with
 
 ```
 Distance-Measurement/
-├── Distance_Measurement/
-│   ├── Debug/               # Build output (generated)
-│   ├── App.c                # Application logic (main loop)
-│   ├── common_macros.h      # Common macros
-│   ├── gpio.c / gpio.h      # GPIO driver (MCAL)
-│   ├── icu.c / icu.h        # Input Capture Unit driver (MCAL)
-│   ├── lcd.c / lcd.h        # LCD driver (HAL)
-│   ├── std_types.h          # Standard type definitions
-│   └── ultrasonic.c / .h    # Ultrasonic sensor driver (HAL)
-└── README.md
+└── Distance_Measurement/
+    ├── Debug/               # Build output (generated)
+    ├── App.c                # Application logic (main loop)
+    ├── common_macros.h      # Common macros
+    ├── gpio.c / gpio.h      # GPIO driver (MCAL)
+    ├── icu.c / icu.h        # Input Capture Unit driver (MCAL)
+    ├── lcd.c / lcd.h        # LCD driver (HAL)
+    ├── std_types.h          # Standard type definitions
+    └── ultrasonic.c / .h    # Ultrasonic sensor driver (HAL)
 ```
 
 ## Getting Started
@@ -70,17 +73,15 @@ Distance-Measurement/
 
 ### Build
 
-1. Open Eclipse and import the project from `Distance_Measurement/`.
-2. Build the project to generate the `.hex` file.
+1. In Eclipse, create a new AVR C project for the `atmega32` with a clock frequency of 8000000 Hz.
+2. Add the `.c` and `.h` files from `Distance-Measurement/Distance_Measurement/`.
+3. Build the project.
 
 ### Flash
 
-Flash the generated `.hex` file to the ATmega32 with your programmer.
+Flash the build output (`.hex`, or the `.elf` in `Debug/`) to the ATmega32 with your programmer.
 
 ## Known Limitations
 
 - `Ultrasonic_readDistance()` waits for the echo without a timeout, so the program blocks if the sensor does not respond.
 
-## License
-
-This project is licensed under the MIT License. See the [LICENSE](LICENSE) file for details.
