@@ -6,7 +6,7 @@
  *
  * Description: Source file for the AVR GPIO driver
  *
- * Author : Ahmed Gamal
+ * Author : Mohamed Taha
  *******************************************************************************/
 
 #include "gpio.h"
