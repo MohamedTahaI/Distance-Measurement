@@ -6,7 +6,7 @@
  *
  * Description: Header file for the AVR ICU driver
  *
- * Author: Ahmed Gamal
+ * Author:Mohamed Taha
  *
  *******************************************************************************/
 # include "common_macros.h"
