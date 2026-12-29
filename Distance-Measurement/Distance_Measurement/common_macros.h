@@ -6,7 +6,7 @@
  *
  * Description: Commonly used Macros
  *
- * Author : Ahmed Gamal
+ * Author : Mohamed Taha
  *
  *******************************************************************************/
 
